@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ EnhanceCV AI – ATS-optimierter Lebenslauf-Builder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+--primary: #2563eb;
+--primary-dark: #1d4ed8;
+--success: #10b981;
+--warning: #f59e0b;
+--danger: #ef4444;
+--bg: #f8fafc;
+--card: #ffffff;
+--text: #1e293b;
+--text-muted: #64748b;
+--border: #e2e8f0;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+* { box-sizing: border-box; }
+body {
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+background: var(--bg);
+color: var(--text);
+margin: 0;
+padding: 16px;
+line-height: 1.5;
+}
+.header {
+text-align: center;
+padding: 20px 0;
+margin-bottom: 20px;
+border-bottom: 1px solid var(--border);
+}
+.header h1 {
+margin: 0;
+color: var(--primary);
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 10px;
+font-size: 1.5rem;
+}
+.header .subtitle {
+color: var(--text-muted);
+font-size: 0.95rem;
+margin-top: 5px;
+}
+.container {
+display: grid;
+grid-template-columns: 1fr 1.5fr;
+gap: 20px;
+max-width: 1500px;
+margin: 0 auto;
+}
+.input-panel {
+background: var(--card);
+padding: 20px;
+border-radius: 12px;
+box-shadow: var(--shadow);
+height: fit-content;
+max-height: 92vh;
+overflow-y: auto;
+position: sticky;
+top: 16px;
+}
+.preview-panel {
+display: flex;
+flex-direction: column;
+gap: 20px;
+}
+h2 {
+margin: 0 0 15px 0;
+color: var(--primary);
+font-size: 1.3rem;
+display: flex;
+align-items: center;
+gap: 8px;
+padding-bottom: 10px;
+border-bottom: 2px solid var(--border);
+}
+h3 {
+font-size: 1.05rem;
+color: var(--text);
+border-bottom: 2px solid var(--border);
+padding: 10px 0 8px;
+margin: 25px 0 15px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.section-header {
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.help-icon {
+width: 18px;
+height: 18px;
+background: var(--primary);
+color: white;
+border-radius: 50%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+font-size: 12px;
+cursor: help;
+position: relative;
+flex-shrink: 0;
+}
+.help-icon:hover::after {
+content: attr(data-tip);
+position: absolute;
+bottom: 100%;
+left: 50%;
+transform: translateX(-50%);
+background: #1e293b;
+color: white;
+padding: 8px 12px;
+border-radius: 6px;
+font-size: 12px;
+width: 240px;
+text-align: center;
+z-index: 100;
+white-space: normal;
+box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+line-height: 1.4;
+}
+label {
+display: block;
+margin: 12px 0 6px;
+font-weight: 600;
+font-size: 0.9rem;
+color: var(--text);
+}
+label.required::after {
+content: " *";
+color: var(--danger);
+}
+input, textarea, select {
+width: 100%;
+padding: 10px 12px;
+margin-bottom: 8px;
+border: 1px solid var(--border);
+border-radius: 6px;
+font-size: 0.95rem;
+transition: border-color 0.2s, box-shadow 0.2s;
+font-family: inherit;
+}
+input:focus, textarea:focus, select:focus {
+outline: none;
+border-color: var(--primary);
+box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+textarea {
+min-height: 90px;
+resize: vertical;
+line-height: 1.5;
+}
+.char-count {
+font-size: 0.75rem;
+color: var(--text-muted);
+text-align: right;
+margin-top: -4px;
+margin-bottom: 8px;
+}
+.upload-box {
+border: 2px dashed var(--border);
+padding: 20px;
+text-align: center;
+border-radius: 10px;
+margin: 15px 0 25px;
+cursor: pointer;
+transition: all 0.2s;
+background: #f8fafc;
+}
+.upload-box:hover, .upload-box.dragover {
+border-color: var(--primary);
+background: #eff6ff;
+}
+.upload-box p { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+button {
+background: var(--primary);
+color: white;
+border: none;
+padding: 12px 20px;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+font-size: 0.95rem;
+width: 100%;
+margin-top: 12px;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+button:hover {
+background: var(--primary-dark);
+transform: translateY(-1px);
+box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+button:active { transform: translateY(0); }
+button.secondary {
+background: #64748b;
+margin-top: 8px;
+}
+button.secondary:hover { background: #475569; }
+button.success { background: var(--success); }
+button.success:hover { background: #059669; }
+button.danger { background: var(--danger); }
+button.danger:hover { background: #dc2626; }
+button.small {
+width: auto;
+padding: 6px 12px;
+font-size: 0.85rem;
+margin: 0;
+}
+button.upload-btn {
+background: var(--success);
+width: auto;
+padding: 8px 16px;
+font-size: 0.9rem;
+margin: 10px 0;
+}
+.btn-group { display: flex; gap: 10px; margin-top: 15px; }
+.btn-group button { flex: 1; margin-top: 0; }
+.entry-card {
+background: #f8fafc;
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 15px;
+margin: 12px 0;
+position: relative;
+}
+.entry-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 10px;
+padding-bottom: 8px;
+border-bottom: 1px dashed var(--border);
+}
+.entry-title {
+font-weight: 600;
+font-size: 0.95rem;
+color: var(--text);
+}
+.entry-actions {
+display: flex;
+gap: 5px;
+}
+.add-entry-btn {
+background: #f1f5f9;
+color: var(--primary);
+border: 1px dashed var(--primary);
+margin: 10px 0;
+}
+.add-entry-btn:hover {
+background: #e2e8f0;
+}
+/* ATS & AI Panels */
+.ats-panel {
+background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+border: 1px solid #bae6fd;
+border-radius: 10px;
+padding: 15px;
+margin: 15px 0;
+}
+.ats-score {
+display: flex;
+align-items: center;
+gap: 15px;
+margin-bottom: 12px;
+}
+.score-circle {
+width: 60px;
+height: 60px;
+border-radius: 50%;
+background: conic-gradient(var(--success) var(--score, 0%), var(--border) 0);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+font-size: 1.1rem;
+position: relative;
+flex-shrink: 0;
+}
+.score-circle::after {
+content: "";
+position: absolute;
+width: 48px;
+height: 48px;
+background: white;
+border-radius: 50%;
+}
+.score-circle span { position: relative; z-index: 1; }
+.ats-tips { font-size: 0.85rem; color: var(--text-muted); }
+.ats-tips ul { margin: 8px 0 0 20px; padding: 0; }
+.ats-tips li { margin: 4px 0; }
+.ai-suggestions {
+background: #fffbeb;
+border: 1px solid #fcd34d;
+border-radius: 8px;
+padding: 12px;
+margin: 10px 0;
+font-size: 0.9rem;
+display: none;
+}
+.ai-suggestions.show { display: block; animation: slideIn 0.3s ease; }
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(-10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.suggestion-item {
+display: flex;
+align-items: flex-start;
+gap: 8px;
+margin: 6px 0;
+padding: 6px 0;
+border-bottom: 1px dashed #fde68a;
+}
+.suggestion-item:last-child { border-bottom: none; margin-bottom: 0; }
+.suggestion-item::before {
+content: "💡";
+font-size: 1rem;
+}
+.keyword-tags {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-top: 8px;
+}
+.keyword-tag {
+background: #dbeafe;
+color: #1e40af;
+padding: 4px 10px;
+border-radius: 20px;
+font-size: 0.8rem;
+font-weight: 500;
+}
+.keyword-tag.matched {
+background: #dcfce7;
+color: #166534;
+border: 1px solid #86efac;
+}
+/* Preview Panels - German CV Style */
+.document-preview {
+background: white;
+padding: 35px 40px;
+box-shadow: var(--shadow);
+min-height: 850px;
+border-radius: 4px;
+font-size: 13px;
+line-height: 1.5;
+font-family: 'Times New Roman', Times, serif;
+position: relative;
+}
+/* WATERMARK STYLES - Subtle but present */
+.watermark {
+position: absolute;
+font-size: 9px;
+font-weight: 500;
+letter-spacing: 0.3px;
+pointer-events: none;
+user-select: none;
+z-index: 1;
+opacity: var(--wm-opacity, 0.08);
+color: #94a3b8;
+text-transform: uppercase;
+white-space: nowrap;
+transition: opacity 0.2s;
+}
+.watermark.bottom-right {
+bottom: 12px;
+right: 15px;
+text-align: right;
+}
+.watermark.bottom-left {
+bottom: 12px;
+left: 15px;
+text-align: left;
+}
+.watermark.top-right {
+top: 12px;
+right: 15px;
+text-align: right;
+}
+.watermark.diagonal {
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%) rotate(-35deg);
+font-size: 14px;
+opacity: calc(var(--wm-opacity, 0.08) * 0.7);
+width: 300px;
+text-align: center;
+line-height: 1.3;
+}
+@media print {
+.watermark {
+opacity: calc(var(--wm-opacity, 0.08) * 1.5) !important;
+color: #cbd5e1 !important;
+}
+}
+/* German CV Styling - ATS Optimized */
+.doc-header {
+display: flex;
+justify-content: space-between;
+align-items: flex-start;
+margin-bottom: 25px;
+border-bottom: 2px solid #000;
+padding-bottom: 15px;
+}
+.doc-name {
+font-size: 20px;
+font-weight: bold;
+text-transform: uppercase;
+letter-spacing: 1px;
+}
+.doc-contact {
+text-align: right;
+font-size: 11px;
+line-height: 1.6;
+}
+.doc-section { margin: 22px 0; }
+.doc-section-title {
+font-size: 13px;
+font-weight: bold;
+text-transform: uppercase;
+border-bottom: 1px solid #000;
+margin: 0 0 12px 0;
+padding-bottom: 4px;
+letter-spacing: 0.5px;
+}
+.doc-item { margin: 0 0 14px 0; }
+.doc-item-header {
+display: flex;
+justify-content: space-between;
+font-weight: 600;
+font-size: 12px;
+}
+.doc-item-date {
+font-size: 11px;
+color: #666;
+font-style: italic;
+}
+.doc-item-desc {
+font-size: 12px;
+margin-top: 4px;
+white-space: pre-line;
+color: #334155;
+}
+.doc-item-desc ul {
+margin: 5px 0 0 20px;
+padding: 0;
+}
+.doc-item-desc li { margin: 3px 0; }
+/* Summary Section Styling */
+.doc-summary {
+font-size: 12px;
+line-height: 1.6;
+color: #334155;
+text-align: justify;
+background: #f8fafc;
+padding: 12px 15px;
+border-left: 3px solid var(--primary);
+border-radius: 4px;
+margin-bottom: 20px;
+}
+/* German Cover Letter Styling */
+.letter-header {
+margin-bottom: 30px;
+}
+.letter-sender {
+font-size: 11px;
+margin-bottom: 25px;
+}
+.letter-recipient {
+margin-bottom: 25px;
+font-size: 11px;
+}
+.letter-place-date {
+text-align: right;
+font-size: 11px;
+margin-bottom: 25px;
+font-style: italic;
+}
+.letter-subject {
+font-weight: bold;
+margin: 0 0 15px 0;
+font-size: 12px;
+}
+.letter-salutation {
+margin-bottom: 15px;
+font-size: 12px;
+}
+.letter-body {
+line-height: 1.7;
+font-size: 12px;
+text-align: justify;
+color: #334155;
+}
+.letter-body p { margin: 0 0 12px 0; }
+.letter-closing {
+margin-top: 30px;
+font-size: 12px;
+}
+.letter-signature {
+margin-top: 40px;
+font-size: 12px;
+}
+.letter-signature img {
+max-height: 60px;
+max-width: 200px;
+margin-bottom: 5px;
+}
+.hidden { display: none !important; }
+.loading {
+color: var(--text-muted);
+font-style: italic;
+font-size: 0.9rem;
+display: none;
+text-align: center;
+padding: 10px;
+}
+.loading.show { display: block; }
+/* Checklist */
+.checklist {
+background: #f1f5f9;
+border-radius: 8px;
+padding: 12px 15px;
+margin: 15px 0;
+font-size: 0.85rem;
+}
+.checklist-item {
+display: flex;
+align-items: center;
+gap: 8px;
+margin: 6px 0;
+cursor: pointer;
+}
+.checklist-item input { margin: 0; }
+.checklist-item.completed { color: var(--success); }
+.checklist-item.completed::before {
+content: "✓";
+font-weight: bold;
+}
+/* Saved Data Notice */
+.saved-notice {
+background: #ecfdf5;
+border: 1px solid #6ee7b7;
+border-radius: 6px;
+padding: 10px 15px;
+font-size: 0.85rem;
+color: #065f46;
+margin: 10px 0;
+display: none;
+}
+.saved-notice.show { display: block; }
+/* Section toggle */
+.section-toggle {
+display: flex;
+align-items: center;
+gap: 8px;
+cursor: pointer;
+user-select: none;
+}
+.section-toggle input { margin: 0; }
+/* Summary Generator Box */
+.summary-generator {
+background: linear-gradient(135deg, #fef3c7, #fde68a);
+border: 1px solid #fcd34d;
+border-radius: 10px;
+padding: 15px;
+margin: 15px 0;
+}
+.summary-generator h4 {
+margin: 0 0 10px 0;
+color: #92400e;
+font-size: 1rem;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.summary-generator .gen-btn {
+background: #f59e0b;
+margin: 10px 0 0 0;
+}
+.summary-generator .gen-btn:hover {
+background: #d97706;
+}
+/* Signature Preview */
+#signaturePreview img {
+max-width: 100%;
+height: auto;
+max-height: 80px;
+border: 1px solid var(--border);
+border-radius: 4px;
+padding: 5px;
+background: white;
+}
+@media (max-width: 1100px) {
+.container { grid-template-columns: 1fr; }
+.input-panel { position: static; max-height: none; }
+.doc-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+.doc-contact { text-align: left; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>✨ EnhanceCV AI <span style="font-size:0.8em;color:var(--text-muted)">| ATS-optimiert für Deutschland</span></h1>
+<div class="subtitle">Erstellen Sie professionelle, ATS-freundliche Lebensläufe & Anschreiben mit intelligenter KI-Unterstützung</div>
+</div>
+<div class="container">
+<!-- LINKE SEITE: EINGABEN -->
+<div class="input-panel">
+<!-- PDF UPLOAD SECTION -->
+<div class="upload-box" id="dropZone">
+<h3 style="margin-top:0">📂 Bestehenden Lebenslauf importieren</h3>
+<p>PDF hierher ziehen oder zum Durchsuchen klicken</p>
+<p style="font-size:0.8rem;color:var(--text-muted)">✓ Textbasierte PDFs funktionieren am besten</p>
+<input type="file" id="pdfInput" accept=".pdf" style="display:none" onchange="handleFileUpload()">
+<button class="upload-btn" onclick="document.getElementById('pdfInput').click()">📄 PDF-Datei auswählen</button>
+<div id="loadingMsg" class="loading">🔍 PDF wird analysiert... bitte warten</div>
+</div>
+<div class="saved-notice" id="savedNotice">
+💾 Ihre Daten werden lokal gespeichert. Kommen Sie jederzeit zurück!
+</div>
+<!-- ATS SCORE PANEL -->
+<div class="ats-panel">
+<div class="ats-score">
+<div class="score-circle" id="atsScoreCircle"><span id="atsScoreValue">0</span>%</div>
+<div>
+<strong>ATS-Kompatibilitäts-Score</strong><br>
+<span style="font-size:0.85rem;color:var(--text-muted)">Optimieren Sie Ihren Lebenslauf für automatische Vorauswahl</span>
+</div>
+</div>
+<div class="ats-tips">
+<strong>Schnell-Tipps für deutsche Bewerbungen:</strong>
+<ul>
+<li>Verwenden Sie Standard-Überschriften (Berufserfahrung, Ausbildung)</li>
+<li>Fügen Sie Schlüsselwörter aus der Stellenausschreibung hinzu</li>
+<li>Vermeiden Sie Spalten, Tabellen oder Grafiken im finalen PDF</li>
+<li>Nutzen Sie Aufzählungszeichen für Erfolge</li>
+<li>Datum im Format MM/JJJJ oder seit MM/JJJJ</li>
+</ul>
+</div>
+</div>
+<h2>👤 Persönliche Daten</h2>
+<label class="required">Vollständiger Name <span class="help-icon" data-tip="Geben Sie Ihren Namen so an, wie er in offiziellen Dokumenten erscheint">?</span></label>
+<input type="text" id="myName" placeholder="z. B. Mohammed Rabhi" oninput="updatePreview(); saveData(); calculateATSScore()">
+<label class="required">E-Mail <span class="help-icon" data-tip="Verwenden Sie eine professionelle E-Mail-Adresse (vorname.nachname@domain.de)">?</span></label>
+<input type="email" id="myEmail" placeholder="z. B. mohammed.rabhi@email.de" oninput="updatePreview(); saveData(); calculateATSScore()">
+<label>Telefon <span class="help-icon" data-tip="Mit Ländervorwahl für internationale Bewerbungen: +49 ...">?</span></label>
+<input type="tel" id="myPhone" placeholder="+49 123 456789" oninput="updatePreview(); saveData()">
+<label>Anschrift <span class="help-icon" data-tip="Straße, Hausnummer, PLZ Ort – wichtig für lokale Filter">?</span></label>
+<input type="text" id="myAddress" placeholder="Musterstraße 12, 55128 Mainz" oninput="updatePreview(); saveData()">
+<label>Geburtsdatum & Ort (Optional)</label>
+<input type="text" id="myBirth" placeholder="01.01.1995 in Berlin" oninput="updatePreview(); saveData()">
+<label>LinkedIn / Portfolio (Optional)</label>
+<input type="url" id="myLinkedIn" placeholder="https://linkedin.com/in/ihrprofil" oninput="updatePreview(); saveData()">
+<!-- ZUSAMMENFASSUNG GENERATOR -->
+<h3>📝 Professionelle Zusammenfassung
+<span class="help-icon" data-tip="Eine maßgeschneiderte Zusammenfassung erhöht Ihre Chancen um 40%! Basierend auf der Stellenausschreibung generiert.">?</span>
+</h3>
+<div class="summary-generator">
+<h4>🤖 KI-Zusammenfassung generieren</h4>
+<p style="font-size:0.85rem; color:#92400e; margin:0 0 10px 0;">
+Erstellen Sie automatisch eine passende Zusammenfassung basierend auf Ihrer Erfahrung und der Stellenausschreibung
+</p>
+<button class="gen-btn" onclick="generateSummary()">✨ Zusammenfassung automatisch generieren</button>
+<div id="summaryLoading" class="loading">🔄 KI generiert Ihre Zusammenfassung...</div>
+</div>
+<label>Professionelle Zusammenfassung (bearbeitbar)</label>
+<textarea id="mySummary" placeholder="Ihre Zusammenfassung erscheint hier nach der Generierung oder kann manuell eingegeben werden..." oninput="updatePreview(); saveData(); countChars(this)"></textarea>
+<div class="char-count"><span id="summary-count">0</span>/500 Zeichen empfohlen</div>
+<div class="ai-suggestions" id="suggestions-summary"></div>
+<!-- BERUFSERFAHRUNG - DYNAMISCH -->
+<h3>💼 Berufserfahrung
+<button class="small add-entry-btn" onclick="addExperienceEntry()" style="margin:0">+ Hinzufügen</button>
+</h3>
+<div id="experienceContainer"></div>
+<button class="add-entry-btn" onclick="addExperienceEntry()">+ Weitere Berufserfahrung hinzufügen</button>
+<!-- AUSBILDUNG - DYNAMISCH -->
+<h3>🎓 Ausbildung
+<button class="small add-entry-btn" onclick="addEducationEntry()" style="margin:0">+ Hinzufügen</button>
+</h3>
+<div id="educationContainer"></div>
+<button class="add-entry-btn" onclick="addEducationEntry()">+ Weitere Ausbildung hinzufügen</button>
+<h3>🛠️ Kenntnisse & Fähigkeiten <span class="help-icon" data-tip="Fügen Sie Fähigkeiten hinzu, die zur Stellenausschreibung passen. Durch Kommas trennen. ATS scannt nach diesen Schlüsselwörtern!">?</span></h3>
+<textarea id="mySkills" placeholder="JavaScript, Python, React, Node.js, Agile, Projektmanagement, SQL, AWS, Teamführung..." oninput="updatePreview(); saveData(); extractKeywords()"></textarea>
+<div class="keyword-tags" id="keywordTags"></div>
+<h3>📋 Weitere Abschnitte (Optional)</h3>
+<label class="section-toggle">
+<input type="checkbox" id="showProjects" onchange="updatePreview()"> Projekte anzeigen
+</label>
+<textarea id="myProjects" placeholder="• Projektname: Kurzbeschreibung der Rolle und Ergebnisse&#10;• Technologien: XYZ" oninput="updatePreview(); saveData()" style="display:none"></textarea>
+<label class="section-toggle">
+<input type="checkbox" id="showLanguages" onchange="updatePreview()"> Sprachkenntnisse anzeigen
+</label>
+<input type="text" id="myLanguages" placeholder="Deutsch (Muttersprache), Englisch (Verhandlungssicher), Französisch (Grundkenntnisse)" oninput="updatePreview(); saveData()" style="display:none">
+<!-- ZIEL-JOB SECTION -->
+<h2>🎯 Ziel-Stellenausschreibung</h2>
+<label class="required">Bezeichnung der angestrebten Position</label>
+<input type="text" id="targetJob" placeholder="z. B. Senior Frontend-Entwickler" oninput="updatePreview(); saveData(); calculateMatchScore()">
+<label class="required">Unternehmensname</label>
+<input type="text" id="targetCompany" placeholder="z. B. Innovation Labs GmbH" oninput="updatePreview(); saveData()">
+<label class="required">Stellenausschreibung / Anforderungen <span class="help-icon" data-tip="Fügen Sie die vollständige Stellenausschreibung ein. Unsere KI extrahiert Schlüsselwörter und schlägt Übereinstimmungen vor!">?</span></label>
+<textarea id="jobReq" placeholder="Fügen Sie hier die komplette Stellenausschreibung ein..." oninput="updatePreview(); saveData(); extractKeywords(); calculateMatchScore()"></textarea>
+<div class="keyword-tags" id="jobKeywords"></div>
+<button class="secondary" onclick="analyzeJobDescription()" style="margin-top:5px">🔍 Stellenausschreibung auf Schlüsselwörter analysieren</button>
+
+<!-- UNTERNEHMENSDATEN -->
+<h2>🏢 Unternehmensdaten</h2>
+<label>Unternehmensadresse</label>
+<input type="text" id="companyAddress" placeholder="Firmenstraße 1, 12345 Musterstadt" oninput="updatePreview(); saveData()">
+<label>Telefonnummer des Unternehmens</label>
+<input type="tel" id="companyPhone" placeholder="+49 123 456789" oninput="updatePreview(); saveData()">
+<label>E-Mail des Unternehmens</label>
+<input type="email" id="companyEmail" placeholder="info@unternehmen.de" oninput="updatePreview(); saveData()">
+<label>Ansprechpartner (Name)</label>
+<input type="text" id="contactPerson" placeholder="z. B. Frau Dr. Schmidt" oninput="updatePreview(); saveData()">
+<label>Geschlecht des Ansprechpartners</label>
+<select id="contactGender" onchange="updatePreview(); saveData()">
+  <option value="">Bitte wählen</option>
+  <option value="female">Weiblich (Frau)</option>
+  <option value="male">Männlich (Herr)</option>
+  <option value="diverse">Divers</option>
+</select>
+
+<!-- UNTERSCHRIFT -->
+<h3>✍️ Ihre Unterschrift</h3>
+<div class="upload-box" style="padding:15px; margin:10px 0">
+  <p>Unterschrift als Bild hochladen (PNG/JPG)</p>
+  <input type="file" id="signatureInput" accept="image/*" style="display:none" onchange="handleSignatureUpload()">
+  <button class="upload-btn" onclick="document.getElementById('signatureInput').click()">📷 Unterschrift auswählen</button>
+  <div id="signaturePreview" style="margin-top:10px; max-width:200px;"></div>
+  <button class="small secondary" onclick="clearSignature()" style="margin-top:5px; display:none" id="clearSigBtn">Unterschrift entfernen</button>
+</div>
+
+<!-- CHECKLIST -->
+<div class="checklist">
+<strong>✅ Checkliste für vollständige Bewerbung</strong>
+<label class="checklist-item"><input type="checkbox" id="checkName" onchange="updateChecklist()"> Name & Kontaktdaten vollständig</label>
+<label class="checklist-item"><input type="checkbox" id="checkExperience" onchange="updateChecklist()"> Berufserfahrung mit messbaren Erfolgen</label>
+<label class="checklist-item"><input type="checkbox" id="checkSkills" onchange="updateChecklist()"> Fähigkeiten passen zur Stellenausschreibung</label>
+<label class="checklist-item"><input type="checkbox" id="checkKeywords" onchange="updateChecklist()"> Schlüsselwörter aus der Anzeige enthalten</label>
+<label class="checklist-item"><input type="checkbox" id="checkFormat" onchange="updateChecklist()"> Sauberes, ATS-freundliches Format</label>
+<label class="checklist-item"><input type="checkbox" id="checkPhoto" onchange="updateChecklist()"> Hinweis: In Deutschland oft Foto erwartet (manuell hinzufügen)</label>
+<label class="checklist-item"><input type="checkbox" id="checkSummary" onchange="updateChecklist()"> Maßgeschneiderte Zusammenfassung hinzugefügt</label>
+</div>
+<!-- WATERMARK OPTION -->
+<div style="margin:15px 0; padding:12px; background:#f8fafc; border-radius:8px; border:1px solid var(--border);">
+<label class="section-toggle" style="font-weight:600; margin:0 0 8px 0; display:flex; align-items:center; gap:8px; cursor:pointer;">
+<input type="checkbox" id="addWatermark" onchange="updatePreview(); saveData()">
+<span>🔒 Dezentes Wasserzeichen hinzufügen</span>
+</label>
+<p style="font-size:0.8rem; color:var(--text-muted); margin:0 0 8px 0; padding-left:26px;">
+Fügt "Accepted to next stage / Für nächste Runde freigegeben" als subtiles Wasserzeichen hinzu
+</p>
+<div style="padding-left:26px; display:flex; gap:10px; flex-wrap:wrap;">
+<select id="watermarkPosition" onchange="updatePreview(); saveData()" style="width:auto; padding:4px 8px; font-size:0.85rem;">
+<option value="bottom-right">Unten rechts</option>
+<option value="bottom-left">Unten links</option>
+<option value="top-right">Oben rechts</option>
+<option value="diagonal">Diagonal (Hintergrund)</option>
+</select>
+<select id="watermarkOpacity" onchange="updatePreview(); saveData()" style="width:auto; padding:4px 8px; font-size:0.85rem;">
+<option value="0.05">Sehr dezent (5%)</option>
+<option value="0.08" selected>Dezent (8%)</option>
+<option value="0.12">Sichtbarer (12%)</option>
+</select>
+</div>
+</div>
+<!-- AKTIONSBUTTONS -->
+<div style="margin-top:25px; position:sticky; bottom:0; background:var(--card); padding-top:15px; border-top:1px solid var(--border)">
+<div class="btn-group">
+<button class="success" onclick="downloadCV()">📄 Lebenslauf als PDF herunterladen</button>
+<button class="secondary" onclick="downloadCoverLetter()">✉️ Anschreiben als PDF herunterladen</button>
+</div>
+<button class="secondary" onclick="exportPlainText()" style="margin-top:10px">📋 Als Klartext exportieren (optimal für ATS)</button>
+<button onclick="clearAllData()" style="background:#ef4444;margin-top:8px">🗑️ Alle Daten löschen</button>
+</div>
+</div>
+<!-- RECHTE SEITE: VORSCHAU -->
+<div class="preview-panel">
+<!-- LEBENSLAUF-VORSCHAU - ATS-OPTIMIERTES FORMAT -->
+<div id="cv-preview" class="document-preview">
+<div class="doc-header">
+<div>
+<div class="doc-name" id="prev-name">IHR NAME</div>
+</div>
+<div class="doc-contact">
+<div id="prev-address">Musterstraße 12, 55128 Mainz</div>
+<div id="prev-phone">+49 123 456789</div>
+<div id="prev-email">email@beispiel.de</div>
+<div id="prev-linkedin"></div>
+<div id="prev-birth" style="margin-top:3px;font-style:italic"></div>
+</div>
+</div>
+<!-- ZUSAMMENFASSUNG SECTION -->
+<div class="doc-section" id="prev-summarySection">
+<div class="doc-section-title">Profil / Zusammenfassung</div>
+<div class="doc-summary" id="prev-summary">
+Ihre professionelle Zusammenfassung erscheint hier. Klicken Sie auf "Zusammenfassung automatisch generieren" für eine maßgeschneiderte Version basierend auf der Stellenausschreibung.
+</div>
+</div>
+<div class="doc-section">
+<div class="doc-section-title">Berufserfahrung</div>
+<div id="prev-experienceContainer"></div>
+</div>
+<div class="doc-section">
+<div class="doc-section-title">Ausbildung</div>
+<div id="prev-educationContainer"></div>
+</div>
+<div class="doc-section">
+<div class="doc-section-title">Kenntnisse & Fähigkeiten</div>
+<div class="doc-item-desc" id="prev-skills">Fähigkeit 1, Fähigkeit 2, Fähigkeit 3</div>
+</div>
+<div class="doc-section hidden" id="prev-projectsSection">
+<div class="doc-section-title">Projekte</div>
+<div class="doc-item-desc" id="prev-projects"></div>
+</div>
+<div class="doc-section hidden" id="prev-languagesSection">
+<div class="doc-section-title">Sprachkenntnisse</div>
+<div class="doc-item-desc" id="prev-languages"></div>
+</div>
+</div>
+<!-- ANSCHREIBEN-VORSCHAU -->
+<div id="cl-preview" class="document-preview hidden">
+<div class="letter-header">
+<div class="letter-sender">
+<strong id="cl-myName">Max Mustermann</strong><br>
+<span id="cl-myAddress">Musterstraße 12, 55128 Mainz</span><br>
+<span id="cl-myContact">email@beispiel.de | +49 123 456789</span>
+</div>
+<div class="letter-recipient" id="cl-recipient">
+<strong id="cl-targetCompany">Unternehmen GmbH</strong><br>
+Personalabteilung<br>
+Firmenstraße 1<br>
+12345 Musterstadt
+</div>
+<div class="letter-place-date" id="cl-placeDate">Mainz, den <span id="cl-date">01.01.2024</span></div>
+<div class="letter-subject">Bewerbung als <span id="cl-jobTitle">Position</span></div>
+<div class="letter-salutation" id="cl-salutation">Sehr geehrte Damen und Herren,</div>
+</div>
+<div class="letter-body">
+<p>hiermit bewerbe ich mich mit großem Interesse auf die ausgeschriebene Position als <strong id="cl-jobTitleBody">Position</strong> in Ihrem Unternehmen. Mit meiner Erfahrung als <span id="cl-myRole">aktuelle Rolle</span> und meinen nachgewiesenen Erfolgen im Bereich <span id="cl-key-strength">Schwerpunkt</span> bin ich überzeugt, einen wertvollen Beitrag zu Ihrem Team leisten zu können.</p>
+<p>Ihre Stellenausschreibung betont die Bedeutung von <strong id="cl-jobReq-highlight">wichtige Anforderung</strong>. In meiner vorherigen Position bei <span id="cl-myCompany">Unternehmen</span> habe ich erfolgreich <span id="cl-myAchievement">konkrete Leistung mit Kennzahl</span> erreicht, was zu <span id="cl-result">messbarem Ergebnis</span> führte.</p>
+<p>Meine Kompetenzen in <span id="cl-mySkills">wichtige Fähigkeiten</span> entsprechen genau Ihren Anforderungen. Besonders begeistert mich die Möglichkeit, bei <span id="cl-company-2">Unternehmen</span> im Bereich <span id="cl-company-focus">Unternehmensschwerpunkt</span> mitzuwirken.</p>
+<p>Über die Gelegenheit, Sie in einem persönlichen Gespräch von meiner Motivation und meinen Qualifikationen zu überzeugen, freue ich mich sehr.</p>
+<div class="letter-closing">
+Mit freundlichen Grüßen
+</div>
+<div class="letter-signature">
+  <div id="cl-signature-image" style="margin-bottom:10px;"></div>
+  <strong id="cl-signature">Ihr Name</strong><br>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+// ============ KONFIGURATION & INITIALISIERUNG ============
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+const COMMON_SKILLS_DE = [
+'JavaScript', 'Python', 'Java', 'React', 'Node.js', 'SQL', 'AWS', 'Docker',
+'Agile', 'Scrum', 'Projektmanagement', 'Datenanalyse', 'Machine Learning',
+'Kommunikation', 'Teamführung', 'Problemlösung', 'Kundenbetreuung',
+'MS Office', 'SAP', 'Salesforce', 'SEO', 'Content Marketing', 'UX/UI'
+];
+const ACTION_VERBS_DE = [
+'Entwickelte', 'Implementierte', 'Optimierte', 'Leitete', 'Verwaltete', 'Erstellte',
+'Verbesserte', 'Reduzierte', 'Steigerte', 'Konzipierte', 'Koordinierte', 'Realisierte',
+'Analysierte', 'Präsentierte', 'Schulte', 'Verhandelte'
+];
+// Erfahrungsbasierte Templates für Zusammenfassung
+const SUMMARY_TEMPLATES_DE = [
+{
+years: '5+',
+template: 'Erfahrene(r) {role} mit über {years} Jahren Erfahrung in {industry}. Nachgewiesene Erfolge in {achievement_area}. Expertise in {key_skills}. Suche nach neuer Herausforderung als {target_role} bei {company}.'
+},
+{
+years: '3-5',
+template: 'Motivierte(r) {role} mit {years} Jahren Berufserfahrung im Bereich {industry}. Fundierte Kenntnisse in {key_skills}. Erfolgreich in {achievement_area}. Möchte als {target_role} bei {company} wachsen.'
+},
+{
+years: '1-3',
+template: 'Engagierte(r) {role} mit {years} Jahren Erfahrung in {industry}. Schnelle Auffassungsgabe und Expertise in {key_skills}. Erste Erfolge in {achievement_area}. Strebe Position als {target_role} bei {company} an.'
+},
+{
+years: '0-1',
+template: 'Absolvent(in) im Bereich {industry} mit fundierten Kenntnissen in {key_skills}. Praktische Erfahrung durch {achievement_area}. Motiviert, als {target_role} bei {company} zu starten.'
+}
+];
+let experiences = [];
+let educations = [];
+let signatureDataUrl = '';
+
+// ============ LOKALE SPEICHER-FUNKTIONEN ============
+function saveData() {
+const data = {
+myName: document.getElementById('myName')?.value || '',
+myEmail: document.getElementById('myEmail')?.value || '',
+myPhone: document.getElementById('myPhone')?.value || '',
+myAddress: document.getElementById('myAddress')?.value || '',
+myBirth: document.getElementById('myBirth')?.value || '',
+myLinkedIn: document.getElementById('myLinkedIn')?.value || '',
+mySummary: document.getElementById('mySummary')?.value || '',
+experiences: experiences.map(exp => ({
+title: exp.titleEl?.value || '',
+company: exp.companyEl?.value || '',
+location: exp.locationEl?.value || '',
+startDate: exp.startEl?.value || '',
+endDate: exp.endEl?.value || '',
+current: exp.currentEl?.checked || false,
+description: exp.descEl?.value || ''
+})),
+educations: educations.map(edu => ({
+degree: edu.degreeEl?.value || '',
+institution: edu.institutionEl?.value || '',
+location: edu.locationEl?.value || '',
+startDate: edu.startEl?.value || '',
+endDate: edu.endEl?.value || '',
+grade: edu.gradeEl?.value || '',
+description: edu.descEl?.value || ''
+})),
+mySkills: document.getElementById('mySkills')?.value || '',
+showProjects: document.getElementById('showProjects')?.checked || false,
+myProjects: document.getElementById('myProjects')?.value || '',
+showLanguages: document.getElementById('showLanguages')?.checked || false,
+myLanguages: document.getElementById('myLanguages')?.value || '',
+targetJob: document.getElementById('targetJob')?.value || '',
+targetCompany: document.getElementById('targetCompany')?.value || '',
+jobReq: document.getElementById('jobReq')?.value || '',
+companyAddress: document.getElementById('companyAddress')?.value || '',
+companyPhone: document.getElementById('companyPhone')?.value || '',
+companyEmail: document.getElementById('companyEmail')?.value || '',
+contactPerson: document.getElementById('contactPerson')?.value || '',
+contactGender: document.getElementById('contactGender')?.value || '',
+signatureDataUrl: signatureDataUrl,
+checklist: {
+name: document.getElementById('checkName')?.checked || false,
+experience: document.getElementById('checkExperience')?.checked || false,
+skills: document.getElementById('checkSkills')?.checked || false,
+keywords: document.getElementById('checkKeywords')?.checked || false,
+format: document.getElementById('checkFormat')?.checked || false,
+photo: document.getElementById('checkPhoto')?.checked || false,
+summary: document.getElementById('checkSummary')?.checked || false
+},
+addWatermark: document.getElementById('addWatermark')?.checked || false,
+watermarkPosition: document.getElementById('watermarkPosition')?.value || 'bottom-right',
+watermarkOpacity: document.getElementById('watermarkOpacity')?.value || '0.08'
+};
+localStorage.setItem('enhanceCV_de_data', JSON.stringify(data));
+showSavedNotice();
+}
+
+function loadData() {
+const saved = localStorage.getItem('enhanceCV_de_data');
+if(!saved) {
+addExperienceEntry();
+addEducationEntry();
+return;
+}
+try {
+const data = JSON.parse(saved);
+const fields = ['myName','myEmail','myPhone','myAddress','myBirth','myLinkedIn','mySummary','mySkills','myProjects','myLanguages','targetJob','targetCompany','jobReq','companyAddress','companyPhone','companyEmail','contactPerson','contactGender'];
+fields.forEach(id => {
+const el = document.getElementById(id);
+if(el && data[id] !== undefined) el.value = data[id];
+});
+if(data.showProjects !== undefined) document.getElementById('showProjects').checked = data.showProjects;
+if(data.showLanguages !== undefined) document.getElementById('showLanguages').checked = data.showLanguages;
+document.getElementById('myProjects').style.display = data.showProjects ? 'block' : 'none';
+document.getElementById('myLanguages').style.display = data.showLanguages ? 'block' : 'none';
+if(data.checklist) {
+if(data.checklist.name) document.getElementById('checkName').checked = true;
+if(data.checklist.experience) document.getElementById('checkExperience').checked = true;
+if(data.checklist.skills) document.getElementById('checkSkills').checked = true;
+if(data.checklist.keywords) document.getElementById('checkKeywords').checked = true;
+if(data.checklist.format) document.getElementById('checkFormat').checked = true;
+if(data.checklist.photo) document.getElementById('checkPhoto').checked = true;
+if(data.checklist.summary) document.getElementById('checkSummary').checked = true;
+}
+if(data.addWatermark !== undefined) document.getElementById('addWatermark').checked = data.addWatermark;
+if(data.watermarkPosition) document.getElementById('watermarkPosition').value = data.watermarkPosition;
+if(data.watermarkOpacity) document.getElementById('watermarkOpacity').value = data.watermarkOpacity;
+if(data.signatureDataUrl) {
+signatureDataUrl = data.signatureDataUrl;
+document.getElementById('signaturePreview').innerHTML = `<img src="${signatureDataUrl}" alt="Unterschrift">`;
+document.getElementById('clearSigBtn').style.display = 'inline-block';
+}
+experiences = [];
+educations = [];
+document.getElementById('experienceContainer').innerHTML = '';
+document.getElementById('educationContainer').innerHTML = '';
+if(data.experiences?.length) {
+data.experiences.forEach(exp => addExperienceEntry(exp));
+} else {
+addExperienceEntry();
+}
+if(data.educations?.length) {
+data.educations.forEach(edu => addEducationEntry(edu));
+} else {
+addEducationEntry();
+}
+updatePreview();
+extractKeywords();
+calculateATSScore();
+updateChecklist();
+} catch(e) {
+console.log('Ladefehler:', e);
+addExperienceEntry();
+addEducationEntry();
+}
+}
+
+function showSavedNotice() {
+const notice = document.getElementById('savedNotice');
+notice.classList.add('show');
+setTimeout(() => notice.classList.remove('show'), 3000);
+}
+
+function clearAllData() {
+if(confirm('Alle gespeicherten Daten löschen? Dies kann nicht rückgängig gemacht werden.')) {
+localStorage.removeItem('enhanceCV_de_data');
+location.reload();
+}
+}
+
+// ============ SIGNATURE HANDLING ============
+function handleSignatureUpload() {
+const file = document.getElementById('signatureInput').files[0];
+if(!file) return;
+
+const reader = new FileReader();
+reader.onload = function(e) {
+signatureDataUrl = e.target.result;
+document.getElementById('signaturePreview').innerHTML = `<img src="${signatureDataUrl}" alt="Unterschrift">`;
+document.getElementById('clearSigBtn').style.display = 'inline-block';
+updatePreview();
+saveData();
+};
+reader.readAsDataURL(file);
+}
+
+function clearSignature() {
+signatureDataUrl = '';
+document.getElementById('signaturePreview').innerHTML = '';
+document.getElementById('signatureInput').value = '';
+document.getElementById('clearSigBtn').style.display = 'none';
+updatePreview();
+saveData();
+}
+
+// ============ ZUSAMMENFASSUNG GENERATOR (KI-SIMULATION) ============
+function generateSummary() {
+const loading = document.getElementById('summaryLoading');
+const summaryField = document.getElementById('mySummary');
+const suggestionsEl = document.getElementById('suggestions-summary');
+// Prüfen ob genug Daten vorhanden sind
+const jobReq = document.getElementById('jobReq')?.value || '';
+const targetJob = document.getElementById('targetJob')?.value || '';
+const mySkills = document.getElementById('mySkills')?.value || '';
+if(!jobReq.trim() && !targetJob.trim()) {
+alert('⚠️ Bitte geben Sie zuerst eine Stellenausschreibung oder Ziel-Position ein, damit die KI eine passende Zusammenfassung generieren kann.');
+return;
+}
+loading.classList.add('show');
+// Simulierte KI-Verzögerung (1.5 Sekunden)
+setTimeout(() => {
+const summary = createSmartSummary(jobReq, targetJob, mySkills);
+summaryField.value = summary;
+loading.classList.remove('show');
+updatePreview();
+saveData();
+// Vorschläge anzeigen
+suggestionsEl.innerHTML = `
+<div class="suggestion-item">✅ Zusammenfassung generiert! Enthält Schlüsselwörter aus der Stellenausschreibung.</div>
+<div class="suggestion-item">💡 Sie können den Text jetzt nach Belieben bearbeiten.</div>
+<div class="suggestion-item">📊 Länge: ${summary.length} Zeichen (optimal: 300-500)</div>
+`;
+suggestionsEl.classList.add('show');
+// Checkliste aktualisieren
+document.getElementById('checkSummary').checked = true;
+updateChecklist();
+}, 1500);
+}
+
+function createSmartSummary(jobReq, targetJob, mySkills) {
+// 1. Wichtige Keywords aus der Stellenausschreibung extrahieren
+const keywords = extractTopKeywords(jobReq, 5);
+// 2. Aktuelle Rolle und Erfahrung ermitteln
+const currentRole = experiences[0]?.titleEl?.value || targetJob || 'Fachkraft';
+const yearsExp = calculateYearsOfExperience();
+// 3. Passendes Template auswählen
+let template = SUMMARY_TEMPLATES_DE[1]; // Default: 3-5 Jahre
+if(yearsExp >= 5) template = SUMMARY_TEMPLATES_DE[0];
+else if(yearsExp >= 1) template = SUMMARY_TEMPLATES_DE[2];
+else template = SUMMARY_TEMPLATES_DE[3];
+// 4. Template-Variablen ersetzen
+const industry = detectIndustry(jobReq, targetJob);
+const achievementArea = experiences[0]?.descEl?.value?.substring(0, 50) || 'Projektumsetzung';
+const keySkills = mySkills.split(',').slice(0, 3).map(s => s.trim()).join(', ') || keywords.join(', ');
+const company = document.getElementById('targetCompany')?.value || 'Ihrem Unternehmen';
+let summary = template.template
+.replace('{role}', currentRole)
+.replace('{years}', yearsExp >= 5 ? '5' : yearsExp >= 3 ? '3-5' : yearsExp >= 1 ? '1-3' : 'frischer')
+.replace('{industry}', industry)
+.replace('{achievement_area}', achievementArea)
+.replace('{key_skills}', keySkills)
+.replace('{target_role}', targetJob || currentRole)
+.replace('{company}', company);
+// 5. Keywords aus der Stellenausschreibung einbauen
+if(keywords.length > 0) {
+summary += ` Fundierte Kenntnisse in ${keywords.slice(0, 3).join(', ')}.`;
+}
+// 6. Motivationssatz hinzufügen
+summary += ` Motiviert, als ${targetJob || 'wertvolles Teammitglied'} einen positiven Beitrag zu leisten.`;
+return summary;
+}
+
+function extractTopKeywords(text, count = 5) {
+if(!text) return [];
+const words = text.toLowerCase().match(/\b[a-zäöüß]{4,}\b/g) || [];
+const freq = {};
+const stopWords = ['der','die','das','und','ist','sind','mit','für','von','zu','den','dem','eine','einer','eines','werden','wird','haben','hat','ihre','ihr','wir','sie','als','auch','bei','nach','vor','über','unter'];
+words.forEach(w => {
+if(!stopWords.includes(w)) freq[w] = (freq[w]||0)+1
+});
+// Mit COMMON_SKILLS_DE abgleichen
+const matchedSkills = COMMON_SKILLS_DE.filter(skill =>
+text.toLowerCase().includes(skill.toLowerCase())
+);
+const topKeywords = Object.entries(freq)
+.sort((a,b) => b[1]-a[1])
+.slice(0, count)
+.map(([word]) => word);
+// Skills priorisieren
+return [...new Set([...matchedSkills.slice(0, 3), ...topKeywords])].slice(0, count);
+}
+
+function calculateYearsOfExperience() {
+let totalYears = 0;
+experiences.forEach(exp => {
+const start = exp.startEl?.value || '';
+const end = exp.currentEl?.checked ? new Date() : new Date(exp.endEl?.value || '');
+const startDate = start ? new Date(start) : new Date();
+if(start && !isNaN(startDate.getTime())) {
+const diff = (end - startDate) / (1000 * 60 * 60 * 24 * 365);
+totalYears += diff;
+}
+});
+return Math.round(totalYears);
+}
+
+function detectIndustry(jobReq, targetJob) {
+const text = (jobReq + ' ' + targetJob).toLowerCase();
+if(text.match(/entwickl|programmier|software|it|tech|digit/)) return 'Technologie';
+if(text.match(/vertrieb|sales|marketing|kunde/)) return 'Vertrieb & Marketing';
+if(text.match(/finanz|buchhalt|controll|bank/)) return 'Finanzwesen';
+if(text.match(/hr|personal|recruit|talent/)) return 'Personalwesen';
+if(text.match(/projekt|manager|lead|scrum/)) return 'Projektmanagement';
+if(text.match(/design|ux|ui|grafik/)) return 'Design';
+if(text.match(/daten|analyst|analytics|bi/)) return 'Datenanalyse';
+return 'Ihrem Bereich';
+}
+
+// ============ DYNAMISCHE EINTRÄGE FUNKTIONEN ============
+function addExperienceEntry(prefill = null) {
+const container = document.getElementById('experienceContainer');
+const id = Date.now() + Math.random().toString(36).substr(2, 5);
+const card = document.createElement('div');
+card.className = 'entry-card';
+card.dataset.id = id;
+card.innerHTML = `
+<div class="entry-header">
+<span class="entry-title">Berufserfahrung ${experiences.length + 1}</span>
+<div class="entry-actions">
+<button class="small secondary" onclick="moveEntry('experience', '${id}', -1)">↑</button>
+<button class="small secondary" onclick="moveEntry('experience', '${id}', 1)">↓</button>
+<button class="small danger" onclick="removeEntry('experience', '${id}')">✕</button>
+</div>
+</div>
+<label class="required">Position / Berufsbezeichnung</label>
+<input type="text" class="exp-title" placeholder="z. B. Software-Entwickler" value="${prefill?.title || ''}">
+<label class="required">Unternehmen</label>
+<input type="text" class="exp-company" placeholder="z. B. Tech Solutions GmbH" value="${prefill?.company || ''}">
+<label>Ort</label>
+<input type="text" class="exp-location" placeholder="z. B. Mainz" value="${prefill?.location || ''}">
+<div style="display:flex;gap:10px">
+<div style="flex:1">
+<label>Beginn</label>
+<input type="text" class="exp-start" placeholder="MM/JJJJ" value="${prefill?.startDate || ''}">
+</div>
+<div style="flex:1">
+<label>Ende</label>
+<input type="text" class="exp-end" placeholder="MM/JJJJ oder 'heute'" value="${prefill?.endDate || ''}" ${prefill?.current ? 'disabled' : ''}>
+</div>
+</div>
+<label class="section-toggle" style="margin:8px 0">
+<input type="checkbox" class="exp-current" ${prefill?.current ? 'checked' : ''} onchange="toggleCurrentDate(this, 'exp-end')"> Aktuell tätig
+</label>
+<label class="required">Aufgaben & Erfolge <span class="help-icon" data-tip="Nutzen Sie Aktionsverben + messbare Ergebnisse: 'Steigerte Umsatz um 30%' statt 'Verantwortlich für Umsatz'">?</span></label>
+<textarea class="exp-desc" placeholder="• Verantwortlich für Entwicklung von Feature X&#10;• Optimierung des Prozesses Y führte zu 25% Zeitersparnis&#10;• Schulung von 3 neuen Teammitgliedern" oninput="countChars(this)">${prefill?.description || ''}</textarea>
+<div class="char-count"><span>0</span>/500 Zeichen pro Punkt empfohlen</div>
+<div class="ai-suggestions" id="suggestions-exp-${id}"></div>
+`;
+container.appendChild(card);
+const exp = {
+id,
+cardEl: card,
+titleEl: card.querySelector('.exp-title'),
+companyEl: card.querySelector('.exp-company'),
+locationEl: card.querySelector('.exp-location'),
+startEl: card.querySelector('.exp-start'),
+endEl: card.querySelector('.exp-end'),
+currentEl: card.querySelector('.exp-current'),
+descEl: card.querySelector('.exp-desc')
+};
+experiences.push(exp);
+[exp.titleEl, exp.companyEl, exp.locationEl, exp.startEl, exp.endEl, exp.descEl].forEach(el => {
+if(el) el.addEventListener('input', () => { updatePreview(); saveData(); });
+});
+if(exp.descEl) exp.descEl.addEventListener('input', () => suggestImprovementsDE(exp.descEl, `suggestions-exp-${id}`));
+updatePreview();
+saveData();
+}
+
+function addEducationEntry(prefill = null) {
+const container = document.getElementById('educationContainer');
+const id = Date.now() + Math.random().toString(36).substr(2, 5);
+const card = document.createElement('div');
+card.className = 'entry-card';
+card.dataset.id = id;
+card.innerHTML = `
+<div class="entry-header">
+<span class="entry-title">Ausbildung ${educations.length + 1}</span>
+<div class="entry-actions">
+<button class="small secondary" onclick="moveEntry('education', '${id}', -1)">↑</button>
+<button class="small secondary" onclick="moveEntry('education', '${id}', 1)">↓</button>
+<button class="small danger" onclick="removeEntry('education', '${id}')">✕</button>
+</div>
+</div>
+<label class="required">Abschluss / Studiengang</label>
+<input type="text" class="edu-degree" placeholder="z. B. B.Sc. Informatik" value="${prefill?.degree || ''}">
+<label class="required">Bildungseinrichtung</label>
+<input type="text" class="edu-institution" placeholder="z. B. Universität Mainz" value="${prefill?.institution || ''}">
+<label>Ort</label>
+<input type="text" class="edu-location" placeholder="z. B. Mainz" value="${prefill?.location || ''}">
+<div style="display:flex;gap:10px">
+<div style="flex:1">
+<label>Beginn</label>
+<input type="text" class="edu-start" placeholder="MM/JJJJ" value="${prefill?.startDate || ''}">
+</div>
+<div style="flex:1">
+<label>Abschluss</label>
+<input type="text" class="edu-end" placeholder="MM/JJJJ" value="${prefill?.endDate || ''}">
+</div>
+</div>
+<label>Abschlussnote (Optional)</label>
+<input type="text" class="edu-grade" placeholder="z. B. 1,7" value="${prefill?.grade || ''}">
+<label>Schwerpunkte / Projekte (Optional)</label>
+<textarea class="edu-desc" placeholder="• Schwerpunkt: Künstliche Intelligenz&#10;• Abschlussarbeit: 'Titel der Arbeit'" oninput="countChars(this)">${prefill?.description || ''}</textarea>
+`;
+container.appendChild(card);
+const edu = {
+id,
+cardEl: card,
+degreeEl: card.querySelector('.edu-degree'),
+institutionEl: card.querySelector('.edu-institution'),
+locationEl: card.querySelector('.edu-location'),
+startEl: card.querySelector('.edu-start'),
+endEl: card.querySelector('.edu-end'),
+gradeEl: card.querySelector('.edu-grade'),
+descEl: card.querySelector('.edu-desc')
+};
+educations.push(edu);
+[edu.degreeEl, edu.institutionEl, edu.locationEl, edu.startEl, edu.endEl, edu.gradeEl, edu.descEl].forEach(el => {
+if(el) el.addEventListener('input', () => { updatePreview(); saveData(); });
+});
+updatePreview();
+saveData();
+}
+
+function removeEntry(type, id) {
+if(type === 'experience') {
+experiences = experiences.filter(e => e.id !== id);
+} else {
+educations = educations.filter(e => e.id !== id);
+}
+document.querySelector(`[data-id="${id}"]`)?.remove();
+updatePreview();
+saveData();
+}
+
+function moveEntry(type, id, direction) {
+const array = type === 'experience' ? experiences : educations;
+const index = array.findIndex(e => e.id === id);
+if(index === -1) return;
+const newIndex = index + direction;
+if(newIndex < 0 || newIndex >= array.length) return;
+[array[index], array[newIndex]] = [array[newIndex], array[index]];
+const container = document.getElementById(type + 'Container');
+container.innerHTML = '';
+array.forEach(item => container.appendChild(item.cardEl));
+updatePreview();
+saveData();
+}
+
+function toggleCurrentDate(checkbox, endDateClass) {
+const card = checkbox.closest('.entry-card');
+const endDateInput = card.querySelector('.' + endDateClass);
+if(checkbox.checked) {
+endDateInput.value = 'heute';
+endDateInput.disabled = true;
+} else {
+endDateInput.value = '';
+endDateInput.disabled = false;
+}
+updatePreview();
+saveData();
+}
+
+function countChars(textarea) {
+const countEl = textarea.nextElementSibling?.querySelector('span');
+if(countEl) {
+const lines = textarea.value.split('\n').filter(l=>l.trim());
+const avg = lines.length ? Math.round(textarea.value.length / lines.length) : 0;
+countEl.textContent = textarea.value.length;
+countEl.parentElement.style.color = textarea.value.length > 500 ? '#ef4444' : textarea.value.length > 300 ? '#f59e0b' : '#10b981';
+}
+}
+
+// ============ WATERMARK FUNKTION ============
+function renderWatermark(previewElementId) {
+const preview = document.getElementById(previewElementId);
+if(!preview) return;
+preview.querySelectorAll('.watermark').forEach(el => el.remove());
+if(!document.getElementById('addWatermark')?.checked) return;
+const position = document.getElementById('watermarkPosition')?.value || 'bottom-right';
+const opacity = document.getElementById('watermarkOpacity')?.value || '0.08';
+const wm = document.createElement('div');
+wm.className = `watermark ${position}`;
+wm.style.setProperty('--wm-opacity', opacity);
+wm.innerHTML = `Accepted to next stage<br><span style="font-size:8px; opacity:0.9">Für nächste Runde freigegeben</span>`;
+preview.appendChild(wm);
+}
+
+// ============ VORSCHAU AKTUALISIEREN ============
+function updatePreview() {
+const get = id => document.getElementById(id)?.value || '';
+document.getElementById('prev-name').textContent = get('myName') || 'IHR NAME';
+document.getElementById('prev-address').textContent = get('myAddress') || '';
+document.getElementById('prev-phone').textContent = get('myPhone') || '';
+document.getElementById('prev-email').textContent = get('myEmail') || 'email@beispiel.de';
+document.getElementById('prev-linkedin').textContent = get('myLinkedIn') ? get('myLinkedIn').replace('https://','').replace('http://','') : '';
+document.getElementById('prev-birth').textContent = get('myBirth') || '';
+// Zusammenfassung
+const summary = get('mySummary');
+const summarySection = document.getElementById('prev-summarySection');
+const summaryEl = document.getElementById('prev-summary');
+if(summary && summary.trim().length > 10) {
+summarySection.classList.remove('hidden');
+summaryEl.textContent = summary;
+} else {
+summarySection.classList.add('hidden');
+}
+const expContainer = document.getElementById('prev-experienceContainer');
+expContainer.innerHTML = '';
+experiences.forEach(exp => {
+const title = exp.titleEl?.value || '';
+const company = exp.companyEl?.value || '';
+const location = exp.locationEl?.value || '';
+const start = exp.startEl?.value || '';
+const end = exp.currentEl?.checked ? 'heute' : (exp.endEl?.value || '');
+const desc = exp.descEl?.value || '';
+if(title || company) {
+const item = document.createElement('div');
+item.className = 'doc-item';
+item.innerHTML = `
+<div class="doc-item-header">
+<span>${title}</span>
+<span>${company}${location ? ', ' + location : ''}</span>
+</div>
+<div class="doc-item-date">${formatDateRange(start, end)}</div>
+<div class="doc-item-desc">${formatBulletsDE(desc)}</div>
+`;
+expContainer.appendChild(item);
+}
+});
+if(expContainer.children.length === 0) {
+expContainer.innerHTML = '<div class="doc-item-desc" style="color:#999;font-style:italic">Noch keine Berufserfahrung hinzugefügt</div>';
+}
+const eduContainer = document.getElementById('prev-educationContainer');
+eduContainer.innerHTML = '';
+educations.forEach(edu => {
+const degree = edu.degreeEl?.value || '';
+const institution = edu.institutionEl?.value || '';
+const location = edu.locationEl?.value || '';
+const start = edu.startEl?.value || '';
+const end = edu.endEl?.value || '';
+const grade = edu.gradeEl?.value || '';
+const desc = edu.descEl?.value || '';
+if(degree || institution) {
+const item = document.createElement('div');
+item.className = 'doc-item';
+item.innerHTML = `
+<div class="doc-item-header">
+<span>${degree}${grade ? ' (Note: ' + grade + ')' : ''}</span>
+<span>${institution}${location ? ', ' + location : ''}</span>
+</div>
+<div class="doc-item-date">${formatDateRange(start, end)}</div>
+${desc ? `<div class="doc-item-desc">${formatBulletsDE(desc)}</div>` : ''}
+`;
+eduContainer.appendChild(item);
+}
+});
+if(eduContainer.children.length === 0) {
+eduContainer.innerHTML = '<div class="doc-item-desc" style="color:#999;font-style:italic">Noch keine Ausbildung hinzugefügt</div>';
+}
+document.getElementById('prev-skills').textContent = get('mySkills') || 'Fähigkeit 1, Fähigkeit 2';
+const projectsSection = document.getElementById('prev-projectsSection');
+if(get('showProjects') && get('myProjects')) {
+projectsSection.classList.remove('hidden');
+document.getElementById('prev-projects').innerHTML = formatBulletsDE(get('myProjects'));
+} else {
+projectsSection.classList.add('hidden');
+}
+const languagesSection = document.getElementById('prev-languagesSection');
+if(get('showLanguages') && get('myLanguages')) {
+languagesSection.classList.remove('hidden');
+document.getElementById('prev-languages').textContent = get('myLanguages');
+} else {
+languagesSection.classList.add('hidden');
+}
+// ANSCHREIBEN VORSCHAU
+const name = get('myName') || 'Max Mustermann';
+document.getElementById('cl-myName').textContent = name;
+document.getElementById('cl-signature').textContent = name;
+document.getElementById('cl-myAddress').textContent = get('myAddress') || 'Musterstraße 12, 55128 Mainz';
+document.getElementById('cl-myContact').textContent = `${get('myEmail')||'email@beispiel.de'} | ${get('myPhone')||'+49 123 456789'}`;
+const targetCompany = get('targetCompany') || 'Unternehmen GmbH';
+const companyAddress = get('companyAddress');
+const companyPhone = get('companyPhone');
+const companyEmail = get('companyEmail');
+const contactPerson = get('contactPerson');
+const contactGender = get('contactGender');
+
+// Build recipient with company details
+let recipientHtml = `<strong>${targetCompany}</strong><br>`;
+if(contactPerson) {
+const salutation = contactGender === 'female' ? 'Frau' : contactGender === 'male' ? 'Herr' : '';
+recipientHtml += `${salutation} ${contactPerson}<br>`;
+// Update salutation
+if(contactGender === 'female') {
+document.getElementById('cl-salutation').textContent = `Sehr geehrte Frau ${contactPerson.split(' ').pop()},`;
+} else if(contactGender === 'male') {
+document.getElementById('cl-salutation').textContent = `Sehr geehrter Herr ${contactPerson.split(' ').pop()},`;
+} else {
+document.getElementById('cl-salutation').textContent = 'Sehr geehrte Damen und Herren,';
+}
+} else {
+document.getElementById('cl-salutation').textContent = 'Sehr geehrte Damen und Herren,';
+}
+if(companyAddress) {
+const companyLines = companyAddress.split('\n');
+companyLines.forEach(line => {
+if(line.trim()) recipientHtml += `${line.trim()}<br>`;
+});
+}
+if(companyPhone) recipientHtml += `${companyPhone}<br>`;
+if(companyEmail) recipientHtml += `${companyEmail}`;
+document.getElementById('cl-recipient').innerHTML = recipientHtml;
+
+document.getElementById('cl-company-2').textContent = targetCompany;
+document.getElementById('cl-jobTitle').textContent = get('targetJob') || 'Position';
+document.getElementById('cl-jobTitleBody').textContent = get('targetJob') || 'Position';
+const today = new Date();
+document.getElementById('cl-date').textContent = today.toLocaleDateString('de-DE', {
+day: '2-digit', month: '2-digit', year: 'numeric'
+});
+document.getElementById('cl-placeDate').innerHTML = `${get('myAddress')?.split(',')?.[1]?.trim() || 'Musterstadt'}, den <span id="cl-date">${document.getElementById('cl-date').textContent}</span>`;
+const jobReq = get('jobReq');
+const skills = get('mySkills');
+const reqLines = jobReq.split(/[.\n]/).filter(l => l.trim().length > 30);
+document.getElementById('cl-jobReq-highlight').textContent = reqLines[0]?.substring(0, 70).trim() + '...' || 'Ihre Anforderungen';
+const latestExp = experiences[0];
+const myRole = latestExp?.titleEl?.value || 'Ihrem Bereich';
+const myCompany = latestExp?.companyEl?.value || 'einem Unternehmen';
+document.getElementById('cl-myRole').textContent = myRole;
+document.getElementById('cl-myCompany').textContent = myCompany;
+const achievement = latestExp?.descEl?.value?.split('\n')?.find(l => l.includes('•') || l.includes('-'))?.trim() || 'erfolgreiche Projekte realisiert';
+document.getElementById('cl-myAchievement').textContent = achievement.replace(/^[\-\•]\s*/, '').substring(0, 90);
+document.getElementById('cl-result').textContent = 'messbarem geschäftlichem Erfolg';
+const skillList = skills.split(',').map(s=>s.trim()).filter(s=>s).slice(0,4);
+document.getElementById('cl-mySkills').textContent = skillList.length ? skillList.join(', ') : 'relevanten Kompetenzen';
+document.getElementById('cl-key-strength').textContent = skillList[0] || 'Ihrer Expertise';
+document.getElementById('cl-company-focus').textContent = targetCompany + "'s Innovationsbereich";
+
+// Signature image
+if(signatureDataUrl) {
+document.getElementById('cl-signature-image').innerHTML = `<img src="${signatureDataUrl}" alt="Unterschrift" style="max-height:60px; max-width:200px;">`;
+} else {
+document.getElementById('cl-signature-image').innerHTML = '';
+}
+
+// WASSERZEICHEN RENDERN
+renderWatermark('cv-preview');
+renderWatermark('cl-preview');
+calculateATSScore();
+}
+
+function formatBulletsDE(text) {
+if(!text) return '';
+return text.split('\n')
+.map(line => line.trim())
+.filter(line => line)
+.map(line => {
+if(line.startsWith('•') || line.startsWith('-') || line.startsWith('*')) {
+return '• ' + line.replace(/^[\-\•\*]\s*/, '');
+}
+return '• ' + line;
+})
+.join('<br>');
+}
+
+function formatDateRange(start, end) {
+if(!start && !end) return '';
+if(!end || end === 'heute') return `seit ${start}`;
+return `${start} – ${end}`;
+}
+
+// ============ ATS & KI-FUNKTIONEN (DEUTSCH) ============
+function calculateATSScore() {
+let score = 0;
+if(document.getElementById('myName')?.value.trim()) score += 15;
+if(document.getElementById('myEmail')?.value.match(/@/)) score += 15;
+if(document.getElementById('myPhone')?.value.trim()) score += 10;
+if(document.getElementById('myAddress')?.value.trim()) score += 5;
+const hasExperience = experiences.some(exp => exp.titleEl?.value.trim() && exp.companyEl?.value.trim());
+if(hasExperience) score += 20;
+const hasEducation = educations.some(edu => edu.degreeEl?.value.trim() && edu.institutionEl?.value.trim());
+if(hasEducation) score += 15;
+if(document.getElementById('mySkills')?.value.trim().length > 10) score += 10;
+if(document.getElementById('targetJob')?.value.trim() && document.getElementById('targetCompany')?.value.trim()) {
+score += 10;
+}
+if(document.getElementById('jobReq')?.value.trim() && document.getElementById('mySkills')?.value.trim()) {
+score += Math.min(10, Math.round(calculateKeywordMatch() * 10));
+}
+const hasMetrics = experiences.some(exp => exp.descEl?.value.match(/\d+[%\s]*(Steigerung|Reduktion|Einsparung|Umsatz|Kunden)/i));
+if(hasMetrics) score += 5;
+// Bonus für Zusammenfassung
+const summary = document.getElementById('mySummary')?.value || '';
+if(summary.trim().length > 100) score += 5;
+score = Math.min(100, Math.round(score));
+document.getElementById('atsScoreValue').textContent = score;
+document.getElementById('atsScoreCircle').style.setProperty('--score', `${score}%`);
+const circle = document.getElementById('atsScoreCircle');
+if(score >= 80) circle.style.color = '#166534';
+else if(score >= 60) circle.style.color = '#854d0e';
+else circle.style.color = '#b91c1c';
+}
+
+function extractKeywords() {
+const jobReq = document.getElementById('jobReq')?.value.toLowerCase() || '';
+const mySkills = document.getElementById('mySkills')?.value.toLowerCase() || '';
+const skillsContainer = document.getElementById('keywordTags');
+const jobContainer = document.getElementById('jobKeywords');
+skillsContainer.innerHTML = '';
+jobContainer.innerHTML = '';
+if(!jobReq && !mySkills) return;
+if(mySkills) {
+mySkills.split(',').forEach(skill => {
+const s = skill.trim();
+if(s) {
+const tag = document.createElement('span');
+tag.className = 'keyword-tag' + (jobReq.includes(s.toLowerCase()) ? ' matched' : '');
+tag.textContent = s;
+skillsContainer.appendChild(tag);
+}
+});
+}
+if(jobReq) {
+COMMON_SKILLS_DE.forEach(skill => {
+if(jobReq.includes(skill.toLowerCase()) && !mySkills.includes(skill.toLowerCase())) {
+const tag = document.createElement('span');
+tag.className = 'keyword-tag';
+tag.style.background = '#fef3c7';
+tag.style.color = '#92400e';
+tag.textContent = skill + ' ✚';
+tag.title = 'Klicken, um zu Ihren Fähigkeiten hinzuzufügen';
+tag.style.cursor = 'pointer';
+tag.onclick = () => {
+const current = document.getElementById('mySkills').value;
+document.getElementById('mySkills').value = current ? current + ', ' + skill : skill;
+updatePreview();
+extractKeywords();
+saveData();
+};
+jobContainer.appendChild(tag);
+}
+});
+}
+}
+
+function calculateKeywordMatch() {
+const jobReq = document.getElementById('jobReq')?.value.toLowerCase() || '';
+const mySkills = document.getElementById('mySkills')?.value.toLowerCase() || '';
+if(!jobReq || !mySkills) return 0;
+const skillWords = mySkills.split(',').map(s => s.trim().toLowerCase()).filter(s => s.length > 2);
+let matches = 0;
+skillWords.forEach(skill => {
+if(jobReq.includes(skill)) matches++;
+});
+return skillWords.length ? Math.min(1, matches / skillWords.length) : 0;
+}
+
+function suggestImprovementsDE(textarea, suggestionsId) {
+const suggestionsEl = document.getElementById(suggestionsId);
+if(!suggestionsEl) return;
+const value = textarea.value;
+let suggestions = [];
+if(value) {
+const lines = value.split('\n').filter(l => l.trim());
+if(lines.length < 3) {
+suggestions.push('Fügen Sie 3-5 Aufzählungspunkte hinzu für optimale ATS-Erkennung');
+}
+if(!/[0-9]+[%\s]*(Steigerung|Reduktion|Einsparung|Umsatz|Kunden|Zeit|Kosten)/i.test(value)) {
+suggestions.push('💡 Fügen Sie Kennzahlen hinzu: "Steigerte Umsatz um 30%" performs 40% besser');
+}
+if(!ACTION_VERBS_DE.some(verb => value.toLowerCase().includes(verb.toLowerCase()))) {
+suggestions.push('💡 Beginnen Sie Punkte mit Aktionsverben: ' + ACTION_VERBS_DE.slice(0,4).join(', '));
+}
+if(value.length > 500 && lines.length === 1) {
+suggestions.push('💡 Teilen Sie lange Texte in einzelne Aufzählungspunkte auf');
+}
+}
+if(suggestions.length > 0) {
+suggestionsEl.innerHTML = suggestions.map(s => `<div class="suggestion-item">${s}</div>`).join('');
+suggestionsEl.classList.add('show');
+} else {
+suggestionsEl.classList.remove('show');
+}
+}
+
+function analyzeJobDescription() {
+const jobReq = document.getElementById('jobReq')?.value || '';
+if(!jobReq.trim()) {
+alert('Bitte fügen Sie zuerst eine Stellenausschreibung ein');
+return;
+}
+const words = jobReq.toLowerCase().match(/\b[a-zäöüß]{4,}\b/g) || [];
+const freq = {};
+const stopWords = ['der','die','das','und','ist','sind','mit','für','von','zu','den','dem','eine','einer','eines','werden','wird','haben','hat'];
+words.forEach(w => {
+if(!stopWords.includes(w)) freq[w] = (freq[w]||0)+1
+});
+const topKeywords = Object.entries(freq)
+.sort((a,b) => b[1]-a[1])
+.slice(0, 8)
+.map(([word]) => word);
+const currentSkills = document.getElementById('mySkills')?.value || '';
+const newSkills = topKeywords.filter(k => !currentSkills.toLowerCase().includes(k) && COMMON_SKILLS_DE.some(sk => sk.toLowerCase().includes(k)));
+if(newSkills.length > 0) {
+const add = confirm(`Gefundene Schlüsselwörter: ${newSkills.slice(0,5).join(', ')}\nZu Ihren Fähigkeiten hinzufügen?`);
+if(add) {
+document.getElementById('mySkills').value = currentSkills + (currentSkills ? ', ' : '') + newSkills.join(', ');
+updatePreview();
+extractKeywords();
+saveData();
+}
+} else {
+alert('✅ Ihre Fähigkeiten enthalten bereits die wichtigsten Schlüsselwörter aus dieser Stellenausschreibung!');
+}
+calculateMatchScore();
+}
+
+function calculateMatchScore() {
+const match = calculateKeywordMatch();
+const atsScore = parseInt(document.getElementById('atsScoreValue').textContent) || 0;
+const finalScore = Math.round(atsScore * 0.7 + match * 100 * 0.3);
+document.getElementById('atsScoreValue').textContent = Math.min(100, finalScore);
+document.getElementById('atsScoreCircle').style.setProperty('--score', `${Math.min(100, finalScore)}%`);
+}
+
+function updateChecklist() {
+const items = document.querySelectorAll('.checklist-item');
+items.forEach(item => {
+const checkbox = item.querySelector('input');
+if(checkbox?.checked) {
+item.classList.add('completed');
+} else {
+item.classList.remove('completed');
+}
+});
+if(document.querySelectorAll('.checklist-item.completed').length >= 4) {
+calculateATSScore();
+}
+}
+
+// ============ PDF & EXPORT FUNKTIONEN ============
+function generatePDF(elementId, filename) {
+const element = document.getElementById(elementId);
+const opt = {
+margin: 0,
+filename: filename,
+image: { type: 'jpeg', quality: 0.98 },
+html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+};
+const btn = event?.target;
+if(btn) {
+const originalText = btn.innerHTML;
+btn.innerHTML = '⏳ Wird erstellt...';
+btn.disabled = true;
+html2pdf().set(opt).from(element).save().then(() => {
+btn.innerHTML = originalText;
+btn.disabled = false;
+});
+} else {
+html2pdf().set(opt).from(element).save();
+}
+}
+
+function downloadCV() {
+document.getElementById('cv-preview').classList.remove('hidden');
+document.getElementById('cl-preview').classList.add('hidden');
+const name = document.getElementById('myName').value || 'Lebenslauf';
+generatePDF('cv-preview', `Lebenslauf_${name.replace(/\s+/g,'_')}.pdf`);
+}
+
+function downloadCoverLetter() {
+document.getElementById('cv-preview').classList.add('hidden');
+document.getElementById('cl-preview').classList.remove('hidden');
+const company = document.getElementById('targetCompany').value || 'Unternehmen';
+generatePDF('cl-preview', `Anschreiben_${company.replace(/\s+/g,'_')}.pdf`);
+}
+
+function exportPlainText() {
+const name = document.getElementById('myName')?.value || 'Max Mustermann';
+const address = document.getElementById('myAddress')?.value || '';
+const phone = document.getElementById('myPhone')?.value || '';
+const email = document.getElementById('myEmail')?.value || '';
+const birth = document.getElementById('myBirth')?.value ? `Geboren: ${document.getElementById('myBirth').value}` : '';
+const summary = document.getElementById('mySummary')?.value || '';
+let text = `${name.toUpperCase()}
+${address}
+${phone} | ${email}
+${birth}
+${summary ? `PROFIL / ZUSAMMENFASSUNG
+${summary}
+` : ''}BERUFSERFAHRUNG
+${experiences.map(exp => {
+const title = exp.titleEl?.value || '';
+const company = exp.companyEl?.value || '';
+const location = exp.locationEl?.value || '';
+const start = exp.startEl?.value || '';
+const end = exp.currentEl?.checked ? 'heute' : (exp.endEl?.value || '');
+const desc = exp.descEl?.value || '';
+return `${title} | ${company}${location ? ', '+location : ''} | ${formatDateRange(start, end)}
+${desc.split('\n').map(l=>l.trim()).filter(l=>l).map(l=>l.startsWith('•')?l:'• '+l).join('\n')}`;
+}).join('\n')}
+AUSBILDUNG
+${educations.map(edu => {
+const degree = edu.degreeEl?.value || '';
+const institution = edu.institutionEl?.value || '';
+const location = edu.locationEl?.value || '';
+const start = edu.startEl?.value || '';
+const end = edu.endEl?.value || '';
+const grade = edu.gradeEl?.value ? ` (Note: ${edu.gradeEl.value})` : '';
+return `${degree}${grade} | ${institution}${location ? ', '+location : ''} | ${formatDateRange(start, end)}`;
+}).join('\n')}
+KENNTNISSE & FÄHIGKEITEN
+${document.getElementById('mySkills')?.value || ''}
+${document.getElementById('showLanguages')?.checked && document.getElementById('myLanguages')?.value ? `
+SPRACHKENNTNISSE
+${document.getElementById('myLanguages').value}` : ''}
+${document.getElementById('showProjects')?.checked && document.getElementById('myProjects')?.value ? `
+PROJEKTE
+${document.getElementById('myProjects').value}` : ''}
+---
+Erstellt mit EnhanceCV AI | ATS-optimierter Klartext für deutsche Bewerbungen`;
+const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = `Lebenslauf_${name.replace(/\s+/g,'_')}_ATS.txt`;
+a.click();
+URL.revokeObjectURL(url);
+}
+
+// ============ PDF-UPLOAD & PARSING ============
+async function handleFileUpload() {
+const file = document.getElementById('pdfInput').files[0];
+const loadingMsg = document.getElementById('loadingMsg');
+if(!file) return;
+if(file.size > 10 * 1024 * 1024) {
+alert('Datei zu groß. Bitte verwenden Sie PDFs unter 10MB');
+return;
+}
+loadingMsg.classList.add('show');
+try {
+const arrayBuffer = await file.arrayBuffer();
+const pdf = await pdfjsLib.getDocument(new Uint8Array(arrayBuffer)).promise;
+let fullText = '';
+for(let i = 1; i <= pdf.numPages; i++) {
+const page = await pdf.getPage(i);
+const content = await page.getTextContent();
+fullText += content.items.map(item => item.str).join(' ') + '\n';
+}
+parseAndFillDataDE(fullText);
+alert('✅ PDF erfolgreich analysiert! Bitte prüfen und bearbeiten Sie die automatisch ausgefüllten Felder.');
+} catch(err) {
+console.error('PDF-Parse-Fehler:', err);
+alert('⚠️ PDF konnte nicht gelesen werden. Bitte stellen Sie sicher, dass es sich um ein textbasiertes PDF handelt (keine gescannten Bilder).');
+} finally {
+loadingMsg.classList.remove('show');
+}
+}
+
+function parseAndFillDataDE(text) {
+const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+const phoneMatch = text.match(/(\+?\d[\d\s\-\(\)]{7,}\d)/);
+if(emailMatch) document.getElementById('myEmail').value = emailMatch[0];
+if(phoneMatch) document.getElementById('myPhone').value = phoneMatch[0].trim();
+const lines = text.split('\n').map(l=>l.trim()).filter(l=>l && l.length > 2 && l.length < 60);
+if(lines[0] && !lines[0].match(/@|http|\.de|\.com|Tel|E-Mail|Geboren/i)) {
+document.getElementById('myName').value = lines[0];
+}
+const addressMatch = text.match(/([A-Za-zÄÖÜß\s]+straße\s+\d+.*?\n?\d{5}\s+[A-Za-zÄÖÜß\s]+)/i);
+if(addressMatch) document.getElementById('myAddress').value = addressMatch[0].trim().replace(/\s+/g, ' ');
+const expSection = text.match(/(berufserfahrung|beruflicher\s*werdegang|erfahrung)[:\s]*([\s\S]*?)(?=\n\s*(ausbildung|studium|kenntnisse|fähigkeiten|$))/i);
+if(expSection && expSection[2]) {
+if(experiences[0]?.titleEl) {
+const expLines = expSection[2].split('\n').filter(l=>l.trim());
+if(expLines[0]) experiences[0].titleEl.value = expLines[0].trim();
+if(expLines[1]) experiences[0].companyEl.value = expLines[1].trim();
+experiences[0].descEl.value = expLines.slice(2).join('\n').substring(0, 800);
+}
+}
+const eduSection = text.match(/(ausbildung|studium|bildung)[:\s]*([\s\S]*?)(?=\n\s*(berufserfahrung|kenntnisse|fähigkeiten|$))/i);
+if(eduSection && educations[0]?.degreeEl) {
+const eduLines = eduSection[2].split('\n').filter(l=>l.trim());
+if(eduLines[0]) educations[0].degreeEl.value = eduLines[0].trim();
+if(eduLines[1]) educations[0].institutionEl.value = eduLines[1].trim();
+}
+const skillsSection = text.match(/(kenntnisse|fähigkeiten|kompetenzen|skills)[:\s]*([\s\S]*?)(?=\n\s*(berufserfahrung|ausbildung|sprachen|$))/i);
+if(skillsSection && skillsSection[2]) {
+document.getElementById('mySkills').value = skillsSection[2].trim().replace(/[\n\r,;]+/g, ', ').substring(0, 500);
+}
+updatePreview();
+extractKeywords();
+calculateATSScore();
+saveData();
+}
+
+// ============ DRAG & DROP SUPPORT ============
+function setupDragDrop() {
+const dropZone = document.getElementById('dropZone');
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+dropZone.addEventListener(eventName, e => {
+e.preventDefault();
+e.stopPropagation();
+}, false);
+});
+['dragenter', 'dragover'].forEach(eventName => {
+dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+});
+['dragleave', 'drop'].forEach(eventName => {
+dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+});
+dropZone.addEventListener('drop', (e) => {
+const files = e.dataTransfer.files;
+if(files[0]?.type === 'application/pdf') {
+document.getElementById('pdfInput').files = files;
+handleFileUpload();
+} else {
+alert('Bitte laden Sie eine PDF-Datei hoch');
+}
+}, false);
+}
+
+// ============ INITIALISIERUNG ============
+window.addEventListener('DOMContentLoaded', () => {
+loadData();
+setupDragDrop();
+updatePreview();
+extractKeywords();
+calculateATSScore();
+setInterval(saveData, 30000);
+});
+</script>
+</body>
+</html>
